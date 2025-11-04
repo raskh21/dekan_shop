@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>فروشگاه تلگرامی /Rasekh&Ai</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .login-box h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .login-box h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .login-box p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .btn-admin {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-customer {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .app-container {
+            display: none;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .product-image {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            text-align: center;
+            font-size: 80px;
+        }
+        
+        .product-info {
+            padding: 20px;
+        }
+        
+        .product-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .product-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        
+        .product-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .btn-add-cart {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-add-cart:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+        
+        .cart-badge {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #10b981;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .cart-badge:hover {
+            transform: scale(1.1);
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .cart-screen, .orders-screen {
+            padding: 20px;
+            display: none;
+        }
+        
+        .cart-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .cart-item-image {
+            font-size: 50px;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .cart-item-price {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .btn-qty {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .cart-total {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            position: sticky;
+            bottom: 20px;
+        }
+        
+        .total-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .btn-checkout {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .modal h3 {
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            background: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-submit {
+            flex: 1;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .order-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        
+        .order-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .back-btn {
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .search-bar {
+            padding: 15px 20px;
+            background: white;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        
+        .categories {
+            display: flex;
+            gap: 10px;
+            padding: 0 20px 20px;
+            overflow-x: auto;
+        }
+        
+        .category-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: white;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- صفحه ورود -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1>🛍️</h1>
+            <h2>فروشگاه تلگرامی /RasekhAi</h2>
+            <p>به فروشگاه ما خوش آمدید</p>
+            <button class="btn btn-admin" onclick="login('admin')">ورود به عنوان مدیر 👨‍💼</button>
+            <button class="btn btn-customer" onclick="login('customer')">ورود به عنوان مشتری 🛒</button>
+        </div>
+    </div>
+
+    <!-- اپلیکیشن اصلی -->
+    <div class="app-container" id="appContainer">
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">م</div>
+                <div>
+                    <div id="userName" style="font-weight: bold;"></div>
+                    <div id="userPhone" style="font-size: 12px; color: #666;"></div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">خروج</button>
+        </div>
+
+        <!-- صفحه محصولات -->
+        <div id="productsScreen">
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="جستجوی محصولات..." onkeyup="filterProducts()">
+            </div>
+            <div class="categories" id="categoriesContainer"></div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+
+        <!-- صفحه سبد خرید -->
+        <div class="cart-screen" id="cartScreen">
+            <button class="back-btn" onclick="showProducts()">← بازگشت به فروشگاه</button>
+            <div id="cartItems"></div>
+            <div class="cart-total" id="cartTotal" style="display: none;">
+                <div class="total-amount" id="totalAmount"></div>
+                <button class="btn-checkout" onclick="showCheckoutModal()">تکمیل سفارش</button>
+            </div>
+        </div>
+
+        <!-- صفحه سفارشات -->
+        <div class="orders-screen" id="ordersScreen">
+            <button class="back-btn" onclick="showProducts()">← بازگشت به فروشگاه</button>
+            <div id="ordersList"></div>
+        </div>
+
+        <!-- دکمه سبد خرید شناور -->
+        <div class="cart-badge" onclick="showCart()" id="cartBadge">
+            🛒
+            <div class="cart-count" id="cartCount" style="display: none;">0</div>
+        </div>
+    </div>
+
+    <!-- مودال تکمیل سفارش -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <h3>اطلاعات ارسال</h3>
+            <form onsubmit="submitOrder(event)">
+                <div class="form-group">
+                    <textarea id="addressInput" placeholder="آدرس کامل" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="phoneInput" placeholder="شماره تماس" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeCheckoutModal()">لغو</button>
+                    <button type="submit" class="btn-submit">ثبت سفارش</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // داده‌های اولیه
+        let currentUser = null;
+        let products = [];
+        let cart = [];
+        let orders = [];
+        let selectedCategory = 'همه';
+
+        // بارگذاری داده‌ها
+        function loadData() {
+            products = JSON.parse(localStorage.getItem('products')) || [
+                { id: 1, name: 'گوشی سامسونگ S24', category: 'الکترونیک', price: 25000000, stock: 15, image: '📱', description: 'آخرین مدل با ضمانت' },
+                { id: 2, name: 'لپ تاپ ایسوس', category: 'الکترونیک', price: 35000000, stock: 8, image: '💻', description: 'مناسب گیمینگ و کار' },
+                { id: 3, name: 'هدفون سونی', category: 'الکترونیک', price: 3500000, stock: 25, image: '🎧', description: 'کیفیت صدای بی‌نظیر' },
+                { id: 4, name: 'ساعت هوشمند', category: 'الکترونیک', price: 4200000, stock: 12, image: '⌚', description: 'مانیتورینگ سلامتی' },
+                { id: 5, name: 'تی شرت مردانه', category: 'پوشاک', price: 450000, stock: 50, image: '👕', description: 'پنبه ۱۰۰٪' },
+                { id: 6, name: 'کفش اسپرت', category: 'پوشاک', price: 2800000, stock: 20, image: '👟', description: 'راحتی بی‌نظیر' },
+            ];
+            cart = JSON.parse(localStorage.getItem('cart')) || [];
+            orders = JSON.parse(localStorage.getItem('orders')) || [];
+            
+            if (!localStorage.getItem('products')) {
+                localStorage.setItem('products', JSON.stringify(products));
+            }
+        }
+
+        // ورود
+        function login(role) {
+            currentUser = {
+                name: role === 'admin' ? 'مدیر سیستم' : 'مشتری',
+                phone: role === 'admin' ? '09123456789' : '09121234567',
+                role: role
+            };
+            
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userPhone').textContent = currentUser.phone;
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0);
+            
+            showProducts();
+        }
+
+        // خروج
+        function logout() {
+            currentUser = null;
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+        }
+
+        // نمایش محصولات
+        function showProducts() {
+            document.getElementById('productsScreen').style.display = 'block';
+            document.getElementById('cartScreen').style.display = 'none';
+            document.getElementById('ordersScreen').style.display = 'none';
+            
+            renderCategories();
+            renderProducts();
+            updateCartBadge();
+        }
+
+        // رندر دسته‌بندی‌ها
+        function renderCategories() {
+            const categories = ['همه', ...new Set(products.map(p => p.category))];
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = categories.map(cat => `
+                <button class="category-btn ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        // انتخاب دسته‌بندی
+        function selectCategory(category) {
+            selectedCategory = category;
+            renderCategories();
+            renderProducts();
+        }
+
+        // فیلتر محصولات
+        function filterProducts() {
+            renderProducts();
+        }
+
+        // رندر محصولات
+        function renderProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = products.filter(p => {
+                const matchCategory = selectedCategory === 'همه' || p.category === selectedCategory;
+                const matchSearch = p.name.toLowerCase().includes(searchTerm);
+                return matchCategory && matchSearch;
+            });
+
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = filtered.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.image}</div>
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-desc">${product.description}</div>
+                        <div class="product-price">${(product.price / 1000000).toFixed(1)} میلیون تومان</div>
+                        <button class="btn-add-cart" onclick="addToCart(${product.id})" ${product.stock === 0 ? 'disabled' : ''}>
+                            ${product.stock === 0 ? 'ناموجود' : 'افزودن به سبد'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // افزودن به سبد خرید
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existing = cart.find(item => item.id === productId);
+            
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            
+            if (window.Telegram?.WebApp) {
+                window.Telegram.WebApp.showAlert(`${product.name} به سبد خرید اضافه شد ✅`);
+            } else {
+                alert(`${product.name} به سبد خرید اضافه شد ✅`);
+            }
+        }
+
+        // به‌روزرسانی نشان سبد خرید
+        function updateCartBadge() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('cartCount');
+            if (count > 0) {
+                badge.style.display = 'flex';
+                badge.textContent = count;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // نمایش سبد خرید
+        function showCart() {
+            document.getElementById('productsScreen').style.display = 'none';
+            document.getElementById('cartScreen').style.display = 'block';
+            document.getElementById('ordersScreen').style.display = 'none';
+            renderCart();
+        }
+
+        // رندر سبد خرید
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🛒</div>
+                        <h3>سبد خرید خالی است</h3>
+                        <button class="btn btn-customer" onclick="showProducts()" style="margin-top: 20px;">شروع خرید</button>
+                    </div>
+                `;
+                document.getElementById('cartTotal').style.display = 'none';
+                return;
+            }
+            
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-image">${item.image}</div>
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${(item.price / 1000000).toFixed(1)} میلیون تومان</div>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="btn-qty" onclick="updateQuantity(${item.id}, -1)">-</button>
+                        <span style="font-weight: bold; min-width: 30px; text-align: center;">${item.quantity}</span>
+                        <button class="btn-qty" onclick="updateQuantity(${item.id}, 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            document.getElementById('totalAmount').textContent = `جمع کل: ${(total / 1000000).toFixed(1)} میلیون تومان`;
+            document.getElementById('cartTotal').style.display = 'block';
+        }
+
+        // به‌روزرسانی تعداد
+        function updateQuantity(productId, change) {
+            const item = cart.find(i => i.id === productId);
+            item.quantity += change;
+            
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            updateCartBadge();
+        }
+
+        // نمایش مودال تکمیل سفارش
+        function showCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        // بستن مودال
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        // ثبت سفارش
+        function submitOrder(event) {
+            event.preventDefault();
+            
+            const order = {
+                id: orders.length + 1,
+                customerName: currentUser.name,
+                items: [...cart],
+                total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                status: 'pending',
+                date: new Date().toLocaleString('fa-IR'),
+                shipping: {
+                    address: document.getElementById('addressInput').value,
+                    phone: document.getElementById('phoneInput').value
+                }
+            };
+            
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // به‌روزرسانی موجودی
+            cart.forEach(cartItem => {
+                const product = products.find(p => p.id === cartItem.id);
+                if (product) {
+                    product.stock -= cartItem.quantity;
+                }
+            });
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            closeCheckoutModal();
+            
+            if (window.Telegram?.WebApp) {
+                window.Telegram.WebApp.showAlert('سفارش شما با موفقیت ثبت شد! 🎉');
+            } else {
+                alert('سفارش شما با موفقیت ثبت شد! 🎉');
+            }
+            
+            showOrders();
+        }
+
+        // نمایش سفارشات
+        function showOrders() {
+            document.getElementById('productsScreen').style.display = 'none';
+            document.getElementById('cartScreen').style.display = 'none';
+            document.getElementById('ordersScreen').style.display = 'block';
+            renderOrders();
+        }
+
+        // رندر سفارشات
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <h3>سفارشی ثبت نشده است</h3>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = [...orders].reverse().map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <h3>سفارش #${order.id}</h3>
+                            <div style="font-size: 12px; color: #666; margin-top: 5px;">${order.date}</div>
+                        </div>
+                        <div style="text-align: left;">
+                            <div style="font-size: 18px; font-weight: bold; color: #667eea; margin-bottom: 5px;">
+                                ${(order.total / 1000000).toFixed(1)} میلیون
+                            </div>
+                            <span class="order-status ${order.status === 'completed' ? 'status-completed' : 'status-pending'}">
+                                ${order.status === 'completed' ? '✓ تحویل شد' : '⏳ در حال پردازش'}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="padding: 10px 0;">
+                        <strong>مشتری:</strong> ${order.customerName}<br>
+                        <strong>آدرس:</strong> ${order.shipping.address}<br>
+                        <strong>تلفن:</strong> ${order.shipping.phone}
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #f3f4f6;">
+                        <strong>اقلام سفارش:</strong>
+                        ${order.items.map(item => `
+                            <div style="padding: 8px 0; display: flex; justify-content: space-between;">
+                                <span>${item.image} ${item.name} × ${item.quantity}</span>
+                                <span style="color: #667eea; font-weight: bold;">${(item.price * item.quantity / 1000000).toFixed(1)} میلیون</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // شروع برنامه
+        window.onload = function() {
+            loadData();
+            
+            // فعال‌سازی Telegram WebApp
+            if (window.Telegram?.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
+            }
+        };
+    </script>
+</body>
+</html>
